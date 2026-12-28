@@ -24,19 +24,19 @@ La interfaz está en español.
 
 ## Rendimiento
 
-Medido frente a VLC 3.0.24 en el mismo PC (Windows 11, Radeon 780M), con las dos ventanas a 1400x870 y la caché de disco caliente. Menos es mejor, y la mejor cifra va en negrita.
+Medido en Windows 11 (Radeon 780M), con la ventana a 1400x870 y la caché de disco caliente.
 
-| | Lume Player | VLC 3.0.24 |
-|---|---|---|
-| Ventana visible | **~124 ms** | ~332 ms |
-| Primer fotograma | **~720 ms** | ~830 ms |
-| Memoria, 1080p / 4K | **157 / 189 MB** | 263 / 773 MB |
-| CPU, 1080p / 4K (% de un núcleo) | 7,9 / 14,3 % | **4,0 / 10,7 %** |
-| GPU, 1080p / 4K | 9,3 / 36,4 % | **6,9 / 31,8 %** |
-| Minimizada, CPU | 2,8 % | **0,9 %** |
-| Minimizada, GPU | **0 %** | 6,7 % |
+| Medida | Lume Player |
+|---|---|
+| Ventana visible | ~124 ms |
+| Primer fotograma | ~720 ms |
+| Memoria, 1080p / 4K | 157 / 189 MB |
+| CPU, 1080p / 4K (% de un núcleo) | 7,9 / 14,3 % |
+| GPU, 1080p / 4K | 9,3 / 36,4 % |
+| Minimizada, CPU | 2,8 % |
+| Minimizada, GPU | 0 % |
 
-Lume Player abre antes y usa menos memoria; VLC usa menos CPU y GPU al reproducir. Los tiempos de arranque son la mediana de 6 aperturas con el tamaño de ventana propio de cada app. El método de captura añade algo de retraso al primer fotograma en ambos. Las cifras son de la compilación anterior a añadir el actualizador y cambian en otros equipos.
+Los tiempos de arranque son la mediana de 6 aperturas. El método de captura añade algo de retraso al primer fotograma. Las cifras son de la compilación anterior a añadir el actualizador y cambian en otros equipos.
 
 En disco, el programa ocupa 6,5 MB más `libmpv-2.dll`, que son 126 MB (unos 56 MB comprimida). Los instaladores pesan 45 MB (`.exe`) y 58 MB (`.msi`).
 
