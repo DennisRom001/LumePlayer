@@ -165,13 +165,17 @@ def windows():
     assert digest(dll) == right
     with dll.open("ab") as file:
         file.write(b"vieja")
+    links = list(menu.rglob("Lume Player.lnk"))
+    assert links, "falta el acceso directo del menú Inicio"
+    for link in links:
+        link.unlink()
     subprocess.Popen([str(exe), str(clip)])
     wait("la versión anterior está abierta", lambda: clip.name in tasks())
     lab = self_update("windows-x86_64-nsis", "nsis", package("-setup.exe"), folder)
     wait("instalada desde la propia app", lambda: installed() == [VERSION], 90)
     wait("se vuelve a abrir", running)
     assert digest(dll) == right, "libmpv no es la de esta versión"
-    assert not list(menu.rglob("Lume Player.lnk")), "no debe crear accesos directos"
+    assert not list(menu.rglob("Lume Player.lnk")), "no debe recrear accesos directos borrados"
     close()
     lab.unlink()
 
