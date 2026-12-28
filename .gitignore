@@ -1,0 +1,44 @@
+# Compilación, clips de prueba e instaladores
+/target/
+__pycache__/
+*.pdb
+
+# libmpv se descarga con packaging/libmpv.py; ver native/libmpv.toml
+/native/*/
+*.dll
+*.zip
+
+# Videos de prueba
+*.mp4
+*.m4v
+*.mkv
+*.webm
+*.mov
+*.avi
+!/tests/clip.mkv
+!/docs/demo.mp4
+
+# Datos locales: pueden contener rutas personales
+shaders/
+graphify-out/
+.graphifyignore
+.impeccable/
+.claude/
+
+# Secretos y certificados de firma
+.env*
+!.env.example
+*.key
+*.key.pub
+*.pem
+*.p12
+*.pfx
+*.jks
+
+# Temporales
+*.log
+*.tmp
+*.swp
+*~
+.DS_Store
+Thumbs.db

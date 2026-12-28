@@ -1,0 +1,81 @@
+# Publica una versión al subir una etiqueta: git tag v1.2.3 && git push origin v1.2.3
+#
+#   1. check    versión y secretos, antes de gastar minutos
+#   2. build    los mismos pasos que el CI en los sistemas de packaging/platforms.json, con la llave de la app
+#   3. publish  comprueba las firmas, crea el borrador, sube todo con latest.json y SHA256SUMS.txt, y lo hace público
+#
+# La release no existe hasta que terminan todas las plataformas, y es un borrador
+# hasta que está completa: el actualizador nunca ve una versión a medias.
+#
+# Secretos: CARGO_PACKAGER_SIGN_PRIVATE_KEY y CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD.
+# Cambiar de llave dejaría a las copias instaladas sin poder actualizarse.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+env:
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 packaging/release.py check "$TAG"
+        env:
+          CARGO_PACKAGER_SIGN_PRIVATE_KEY: ${{ secrets.CARGO_PACKAGER_SIGN_PRIVATE_KEY }}
+          CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD: ${{ secrets.CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD }}
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      release: true
+    secrets:
+      SIGN_KEY: ${{ secrets.CARGO_PACKAGER_SIGN_PRIVATE_KEY }}
+      SIGN_PASSWORD: ${{ secrets.CARGO_PACKAGER_SIGN_PRIVATE_KEY_PASSWORD }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          pattern: "{windows,macos,linux}"
+
+      - name: Preparar archivos, latest.json y SHA256SUMS.txt
+        run: python3 packaging/release.py bundle "$TAG" artifacts release
+
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # El id sale de la propia respuesta: buscar el borrador después por su
+          # etiqueta falla a veces porque la lista de GitHub tarda en actualizarse.
+          id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="$TAG" -f name="Lume Player $TAG" \
+            -F body=@RELEASE_NOTES.md \
+            -F draft=true --jq .id)
+          [ -n "$id" ] || { echo "::error::GitHub no devolvió el id de la release"; exit 1; }
+          # Si algo falla no queda un borrador a medias.
+          trap 'gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"' ERR
+
+          for file in release/*; do
+            echo "Subiendo $(basename "$file")"
+            gh api -X POST -H "Content-Type: application/octet-stream" --input "$file" --silent \
+              "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$(basename "$file")"
+          done
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f make_latest=true --jq .html_url

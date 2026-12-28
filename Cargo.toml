@@ -1,0 +1,171 @@
+[package]
+name = "lume-player"
+version = "0.1.0"
+description = "Reproductor de video rápido, ligero y nativo"
+edition = "2021"
+rust-version = "1.94"
+license = "MIT"
+repository = "https://github.com/DennisRom001/LumePlayer"
+default-run = "lume-player"
+
+[lib]
+name = "lume_player"
+
+[dependencies]
+# iced dibuja solo los controles, por CPU. El video lo dibuja mpv con la GPU.
+iced = { version = "=0.14.0", default-features = false, features = ["tiny-skia", "thread-pool", "advanced", "svg", "x11", "wayland"] }
+iced_runtime = "=0.14.0"
+iced_tiny_skia = "=0.14.1"
+iced_winit = { version = "=0.14.1", default-features = false }
+tiny-skia = "0.11"
+winit = "0.30"
+libloading = "0.9"
+rfd = "0.18"
+dirs = "6.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+minisign-verify = "0.2"
+
+[dev-dependencies]
+tempfile = "3.27"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D_Fxc",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Networking_WinHttp",
+    "Win32_System_LibraryLoader",
+] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# Para iterar: `cargo build --profile fast`. Las mediciones se hacen con release.
+[profile.fast]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+strip = false
+
+# Instaladores: `cargo packager --release`
+[package.metadata.packager]
+product-name = "Lume Player"
+identifier = "app.lumeplayer.desktop"
+category = "Video"
+copyright = "Licencia MIT"
+out-dir = "target/packager"
+icons = [
+    "assets/icons/app/32x32.png",
+    "assets/icons/app/128x128.png",
+    "assets/icons/app/256x256.png",
+    "assets/icons/app/512x512.png",
+    "assets/icons/app/icon.icns",
+    "assets/icons/app/icon.ico",
+]
+resources = [
+    { src = "native/windows-x86_64/libmpv-2.dll", target = "libmpv-2.dll" },
+    { src = "native/windows-x86_64/LICENSE.LGPL", target = "libmpv-LICENSE.txt" },
+]
+
+[package.metadata.packager.windows]
+allow-downgrades = true
+
+[package.metadata.packager.nsis]
+template = "packaging/installer.nsi"
+installer-icon = "assets/icons/app/icon.ico"
+languages = ["Spanish"]
+appdata-paths = ["$APPDATA/$IDENTIFIER", "$LOCALAPPDATA/$IDENTIFIER"]
+
+[package.metadata.packager.wix]
+template = "packaging/main.wxs"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["mp4", "m4v"]
+name = "LumePlayer.MP4"
+description = "Video MP4"
+mime-type = "video/mp4"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["mkv"]
+name = "LumePlayer.MKV"
+description = "Video MKV"
+mime-type = "video/x-matroska"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["webm"]
+name = "LumePlayer.WebM"
+description = "Video WebM"
+mime-type = "video/webm"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["mov"]
+name = "LumePlayer.MOV"
+description = "Video MOV"
+mime-type = "video/quicktime"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["avi"]
+name = "LumePlayer.AVI"
+description = "Video AVI"
+mime-type = "video/x-msvideo"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["mpg", "mpeg"]
+name = "LumePlayer.MPEG"
+description = "Video MPEG"
+mime-type = "video/mpeg"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["ts", "m2ts"]
+name = "LumePlayer.TS"
+description = "Video TS"
+mime-type = "video/mp2t"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["wmv"]
+name = "LumePlayer.WMV"
+description = "Video WMV"
+mime-type = "video/x-ms-wmv"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["flv"]
+name = "LumePlayer.FLV"
+description = "Video FLV"
+mime-type = "video/x-flv"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["ogv"]
+name = "LumePlayer.OGV"
+description = "Video OGV"
+mime-type = "video/ogg"
+role = "viewer"
+
+[[package.metadata.packager.file-associations]]
+extensions = ["3gp"]
+name = "LumePlayer.3GP"
+description = "Video 3GP"
+mime-type = "video/3gpp"
+role = "viewer"
