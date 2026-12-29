@@ -53,6 +53,11 @@ change "$script" '--disable-\{librav1e,librsvg,openal\}' '--disable-{librav1e,li
 
 # meson prueba con Wine los programas que compila; el HOME de Actions es de otro usuario.
 export WINEPREFIX=$work/wine
+# Sin esto, mpv se presentaría como «0.42.0-dev-dirty»: el código es el de la etiqueta, solo cambian esos dos scripts.
+git tag v0.42.0
+git update-index --assume-unchanged "$script" ci/build-common.sh
+[[ $(git describe --tags --dirty) == v0.42.0 ]]
+
 bash "$script"
 
 # La DLL de build/ conserva los símbolos: con ellos se ve qué código lleva de verdad.
@@ -61,7 +66,8 @@ symbols=$work/symbols.txt
 for known in avcodec_version cmsCreateTransform mpv_create; do
     grep -qx "$known" "$symbols" || { echo "Sin símbolos no se puede comprobar: falta $known" >&2; exit 1; }
 done
-gpl='^_?(vbi_|cmsFastFloatExtensions|cmsThreadedExtensions|fftwf?_|x26[45]_|xvid_|rubberband_|vsTransform|dvdnav_|dvdcss_|DVDOpen|davs2_|xavs2_|f0r_|cdio_|smbc_|postproc_|pp_postprocess)'
+# FFmpeg tiene su propio xvid_idct_*, con licencia LGPL: solo cuenta la API de la biblioteca Xvid.
+gpl='^_?(vbi_|cmsFastFloatExtensions|cmsThreadedExtensions|fftwf?_|x26[45]_|xvid_(global|decore|encore|plugin)|rubberband_|vsTransform|dvdnav_|dvdcss_|DVDOpen|davs2_|xavs2_|f0r_|cdio_|smbc_|postproc_|pp_postprocess)'
 if grep -E "$gpl" "$symbols"; then echo "::error::La DLL contiene código GPL"; exit 1; fi
 grep -q '^#define CONFIG_GPL 0' ffmpeg/config.h
 grep -q '^#define CONFIG_NONFREE 0' ffmpeg/config.h
