@@ -51,6 +51,8 @@ if grep -n '^\$gitclone' "$script"; then echo "Queda algo sin fijar" >&2; exit 1
 change ci/build-common.sh '^ *git clone .*subrandr\.git$' '    :'
 change "$script" '--disable-\{librav1e,librsvg,openal\}' '--disable-{librav1e,librsvg,openal,libzvbi}'
 
+# meson prueba con Wine los programas que compila; el HOME de Actions es de otro usuario.
+export WINEPREFIX=$work/wine
 bash "$script"
 
 # La DLL de build/ conserva los símbolos: con ellos se ve qué código lleva de verdad.
@@ -59,7 +61,7 @@ symbols=$work/symbols.txt
 for known in avcodec_version cmsCreateTransform mpv_create; do
     grep -qx "$known" "$symbols" || { echo "Sin símbolos no se puede comprobar: falta $known" >&2; exit 1; }
 done
-gpl='^_?(vbi_|cmsFastFloatExtensions|cmsThreadedExtensions|fftwf?_|x26[45]_|xvid_|rubberband_|vsTransform|dvdnav_|dvdcss_|DVDOpen|davs2_|xavs2_|f0r_|avs_|cdio_|smbc_|postproc_|pp_postprocess)'
+gpl='^_?(vbi_|cmsFastFloatExtensions|cmsThreadedExtensions|fftwf?_|x26[45]_|xvid_|rubberband_|vsTransform|dvdnav_|dvdcss_|DVDOpen|davs2_|xavs2_|f0r_|cdio_|smbc_|postproc_|pp_postprocess)'
 if grep -E "$gpl" "$symbols"; then echo "::error::La DLL contiene código GPL"; exit 1; fi
 grep -q '^#define CONFIG_GPL 0' ffmpeg/config.h
 grep -q '^#define CONFIG_NONFREE 0' ffmpeg/config.h

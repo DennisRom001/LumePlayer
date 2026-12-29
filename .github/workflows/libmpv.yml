@@ -26,13 +26,24 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - run: bash packaging/libmpv/build.sh "$RUNNER_TEMP/libmpv" salida
+      - run: bash packaging/libmpv/build.sh trabajo salida
       - uses: actions/upload-artifact@v7
         with:
           name: dll
           path: salida
           if-no-files-found: error
           retention-days: 1
+      - name: Guardar lo necesario para revisar un fallo
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fallo
+          path: |
+            trabajo/symbols.txt
+            trabajo/mpv/artifact-libmpv/libmpv-2.dll
+            trabajo/mpv/build/meson-logs/meson-log.txt
+          if-no-files-found: ignore
+          retention-days: 3
 
   check:
     needs: build
