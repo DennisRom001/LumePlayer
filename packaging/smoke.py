@@ -48,6 +48,26 @@ def wait(what, test, seconds=40):
     raise SystemExit(f"FALLO: {what}")
 
 
+def licenses(folder):
+    """Los textos que piden las licencias de lo que se instala, completos."""
+    expected = {
+        "LICENSE.txt": "MIT License",
+        "THIRD_PARTY_NOTICES.md": "# Third-party notices",
+        "libmpv-LICENSE.txt": "Version 2.1, February 1999",
+        "licenses/LGPL-3.0.txt": "GNU LESSER GENERAL PUBLIC LICENSE",
+        "licenses/GPL-3.0.txt": "END OF TERMS AND CONDITIONS",
+        "licenses/GCC-exception-3.1.txt": "GCC RUNTIME LIBRARY EXCEPTION",
+        "licenses/libmpv-components.txt": "FFmpeg/FFmpeg",
+        "licenses/Inter-OFL.txt": "SIL OPEN FONT LICENSE",
+        "licenses/Lucide.txt": "Cole Bemis",
+        "licenses/rust-crates.txt": "iced_core",
+    }
+    for name, text in expected.items():
+        file = pathlib.Path(folder) / name
+        assert file.exists() and text in file.read_text("utf-8"), f"falta la licencia {name}"
+    print("  bien: textos de licencia", flush=True)
+
+
 def package(suffix):
     found = [f for f in PACKAGES.iterdir() if f.name.endswith(suffix)]
     assert len(found) == 1, (suffix, found)
@@ -147,6 +167,7 @@ def windows():
     winreg.SetValue(user, mkv, winreg.REG_SZ, "Otro.Programa")
     run(package("-setup.exe"), "/S", "/NS")
     wait("instalada", lambda: installed() == [VERSION] and exe.exists())
+    licenses(folder)
     assert value(user, mkv) == "Otro.Programa", "no debe quitarle los MKV a otro programa"
     assert value(user, mkv + r"\OpenWithProgids", "LumePlayer.MKV") == "", "falta en «Abrir con»"
     clip = video("video de prueba.mkv")
@@ -192,6 +213,7 @@ def windows():
     wait("instalada", lambda: installed() == [VERSION])
     wait("se abre sola", running)
     assert value(machine, mkv + r"\OpenWithProgids", "LumePlayer.MKV") == "", "falta en «Abrir con»"
+    licenses(pathlib.Path(os.environ["ProgramFiles"]) / "Lume Player")
     shot("msi")
     close()
     run("msiexec", "/x", package(".msi"), "/qn", "/norestart")

@@ -99,7 +99,9 @@ python packaging/libmpv.py
 cargo run --release
 ```
 
-`packaging/libmpv.py` downloads libmpv 0.42.0 (LGPL build) from the [mpv releases](https://github.com/mpv-player/mpv/releases/tag/v0.42.0), checks its SHA-256 against `native/libmpv.toml` and leaves it in `native/windows-x86_64/`. To do it by hand, download `libmpv-v0.42.0-x86_64-w64-mingw32-lgpl.zip` and copy `libmpv-2.dll` and `LICENSE.LGPL` to that folder. The build then places the DLL next to the program.
+`packaging/libmpv.py` downloads [libmpv 0.42.0](https://github.com/DennisRom001/LumePlayer/releases/tag/libmpv-0.42.0-lume1) (LGPL build), checks its SHA-256 against `native/libmpv.toml` and leaves it in `native/windows-x86_64/`. To do it by hand, download `libmpv-0.42.0-lume1-windows-x86_64.zip` and copy `libmpv-2.dll` and `libmpv-components.txt` to that folder. The build then places the DLL next to the program.
+
+That DLL is built separately with [`packaging/libmpv/build.sh`](packaging/libmpv/build.sh), by running the `libmpv` workflow by hand. Releases only download it.
 
 | Command | What it does |
 |---|---|
@@ -118,4 +120,13 @@ To release a version, set the number in `Cargo.toml`, write `RELEASE_NOTES.md` a
 
 ## License
 
-[MIT](LICENSE). It includes [libmpv](https://github.com/mpv-player/mpv) as a separate, replaceable library under the LGPL 2.1 or later, icons by [Lucide](https://lucide.dev) (ISC) and the [Inter](https://rsms.me/inter/) typeface (OFL).
+Lume Player's own code is under the [MIT License](LICENSE). It includes these third-party components:
+
+| Component | License |
+|---|---|
+| [libmpv 0.42.0](https://github.com/mpv-player/mpv/releases/tag/v0.42.0) with FFmpeg, as a separate, replaceable `libmpv-2.dll` ([exact build](https://github.com/DennisRom001/LumePlayer/releases/tag/libmpv-0.42.0-lume1)) | LGPL 3.0 or later (mpv's own code: LGPL 2.1 or later) |
+| [iced](https://github.com/iced-rs/iced) | MIT |
+| [Lucide](https://lucide.dev) icons | ISC, and MIT for those from Feather |
+| [Inter](https://rsms.me/inter/) typeface | OFL 1.1 |
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the source code links and the full details. The installers include every license text.

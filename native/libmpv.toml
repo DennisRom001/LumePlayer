@@ -2,7 +2,7 @@
 version = "0.42.0"
 
 [windows-x86_64]
-url = "https://github.com/mpv-player/mpv/releases/download/v0.42.0/libmpv-v0.42.0-x86_64-w64-mingw32-lgpl.zip"
-sha256 = "8e5f77430efc53ef175804ba6618527e3af0448a0dcabf04d3cc72659d1a6fce"
+url = "https://github.com/DennisRom001/LumePlayer/releases/download/libmpv-0.42.0-lume1/libmpv-0.42.0-lume1-windows-x86_64.zip"
+sha256 = "f46ee704af5137c401ef4dca729ff40a478812c1847377e8d2b7f58e3e199f24"
 file = "libmpv-2.dll"
-license = "LGPL-2.1-or-later"
+license = "LGPL-3.0-or-later"

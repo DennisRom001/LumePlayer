@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-KEEP = ("LICENSE.LGPL",)
+KEEP = ("libmpv-components.txt",)
 
 
 def main(platform="windows-x86_64"):

@@ -99,7 +99,9 @@ python packaging/libmpv.py
 cargo run --release
 ```
 
-`packaging/libmpv.py` descarga libmpv 0.42.0 (compilación LGPL) de las [versiones de mpv](https://github.com/mpv-player/mpv/releases/tag/v0.42.0), comprueba su SHA-256 con `native/libmpv.toml` y la deja en `native/windows-x86_64/`. Para hacerlo a mano, descarga `libmpv-v0.42.0-x86_64-w64-mingw32-lgpl.zip` y copia `libmpv-2.dll` y `LICENSE.LGPL` en esa carpeta. Al compilar, la DLL se coloca junto al programa.
+`packaging/libmpv.py` descarga [libmpv 0.42.0](https://github.com/DennisRom001/LumePlayer/releases/tag/libmpv-0.42.0-lume1) (compilación LGPL), comprueba su SHA-256 con `native/libmpv.toml` y la deja en `native/windows-x86_64/`. Para hacerlo a mano, descarga `libmpv-0.42.0-lume1-windows-x86_64.zip` y copia `libmpv-2.dll` y `libmpv-components.txt` en esa carpeta. Al compilar, la DLL se coloca junto al programa.
+
+Esa DLL se compila aparte con [`packaging/libmpv/build.sh`](packaging/libmpv/build.sh), ejecutando a mano el workflow `libmpv`. Las versiones normales solo la descargan.
 
 | Comando | Qué hace |
 |---|---|
@@ -118,4 +120,13 @@ Para publicar una versión, cambia el número en `Cargo.toml`, escribe `RELEASE_
 
 ## Licencia
 
-[MIT](LICENSE). Incluye [libmpv](https://github.com/mpv-player/mpv) como biblioteca separada y reemplazable, con licencia LGPL 2.1 o posterior, iconos de [Lucide](https://lucide.dev) (ISC) y la tipografía [Inter](https://rsms.me/inter/) (OFL).
+El código propio de Lume Player tiene [licencia MIT](LICENSE). Incluye estos componentes de terceros:
+
+| Componente | Licencia |
+|---|---|
+| [libmpv 0.42.0](https://github.com/mpv-player/mpv/releases/tag/v0.42.0) con FFmpeg, como `libmpv-2.dll` separada y reemplazable ([compilación exacta](https://github.com/DennisRom001/LumePlayer/releases/tag/libmpv-0.42.0-lume1)) | LGPL 3.0 o posterior (el código propio de mpv: LGPL 2.1 o posterior) |
+| [iced](https://github.com/iced-rs/iced) | MIT |
+| Iconos de [Lucide](https://lucide.dev) | ISC, y MIT los que vienen de Feather |
+| Tipografía [Inter](https://rsms.me/inter/) | OFL 1.1 |
+
+En [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) están los enlaces al código fuente y todos los detalles (en inglés). Los instaladores incluyen todos los textos de licencia.

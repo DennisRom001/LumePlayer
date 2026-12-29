@@ -1,6 +1,6 @@
 [package]
 name = "lume-player"
-version = "0.1.0"
+version = "0.1.1"
 description = "Reproductor de video rápido, ligero y nativo"
 edition = "2021"
 rust-version = "1.94"
@@ -78,8 +78,19 @@ icons = [
 ]
 resources = [
     { src = "native/windows-x86_64/libmpv-2.dll", target = "libmpv-2.dll" },
-    { src = "native/windows-x86_64/LICENSE.LGPL", target = "libmpv-LICENSE.txt" },
+    { src = "THIRD_PARTY_NOTICES.md", target = "THIRD_PARTY_NOTICES.md" },
+    # packaging/notices.py las prepara.
+    { src = "target/licenses/LICENSE.txt", target = "LICENSE.txt" },
+    { src = "target/licenses/libmpv-LICENSE.txt", target = "libmpv-LICENSE.txt" },
+    { src = "target/licenses/licenses/LGPL-3.0.txt", target = "licenses/LGPL-3.0.txt" },
+    { src = "target/licenses/licenses/GPL-3.0.txt", target = "licenses/GPL-3.0.txt" },
+    { src = "target/licenses/licenses/GCC-exception-3.1.txt", target = "licenses/GCC-exception-3.1.txt" },
+    { src = "target/licenses/licenses/libmpv-components.txt", target = "licenses/libmpv-components.txt" },
+    { src = "target/licenses/licenses/Inter-OFL.txt", target = "licenses/Inter-OFL.txt" },
+    { src = "target/licenses/licenses/Lucide.txt", target = "licenses/Lucide.txt" },
+    { src = "target/licenses/licenses/rust-crates.txt", target = "licenses/rust-crates.txt" },
 ]
+before-packaging-command = "python packaging/notices.py"
 
 [package.metadata.packager.windows]
 allow-downgrades = true
