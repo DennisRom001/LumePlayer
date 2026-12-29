@@ -1,0 +1,65 @@
+# Compila la libmpv-2.dll que usa la app. Solo a mano: Actions → libmpv → Run workflow.
+#
+# No publica nada: deja un zip en los artefactos. Después de probarlo, ese mismo zip se sube a
+# una release aparte y su SHA-256 se copia en native/libmpv.toml. Los demás workflows solo lo descargan.
+name: libmpv
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NAME: libmpv-0.42.0-lume1-windows-x86_64
+  # Bibliotecas ya compiladas de FFmpeg-Builds, fijadas por huella.
+  IMAGE: ghcr.io/btbn/ffmpeg-builds/win64-lgpl@sha256:f0fd165f48e52858310ef59e06430ec8a7d88da7adf5a5860d23865a20650772
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # El contexto `env` no está disponible aquí: es la misma imagen de arriba.
+    container: ghcr.io/btbn/ffmpeg-builds/win64-lgpl@sha256:f0fd165f48e52858310ef59e06430ec8a7d88da7adf5a5860d23865a20650772
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash packaging/libmpv/build.sh "$RUNNER_TEMP/libmpv" salida
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dll
+          path: salida
+          if-no-files-found: error
+          retention-days: 1
+
+  check:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dll
+          path: salida
+      - name: Probar la DLL con un video
+        env:
+          PYTHONUTF8: "1"
+        run: python packaging/libmpv/check.py salida/libmpv-2.dll
+      - name: Empaquetar
+        run: |
+          mkdir paquete
+          (cd salida && 7z a -tzip -mx=9 "../paquete/$NAME.zip" libmpv-2.dll libmpv-components.txt BUILD-INFO.txt)
+          (cd paquete && sha256sum "$NAME.zip" | tee "$NAME.zip.sha256" >> "$GITHUB_STEP_SUMMARY")
+          cat salida/BUILD-INFO.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: paquete
+          if-no-files-found: error
+          retention-days: 30
